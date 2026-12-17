@@ -1,29 +1,29 @@
 {
-  "oppdatert": "2026-12-16T17:53:53.794Z",
+  "oppdatert": "2026-12-17T14:11:30.458Z",
   "indekser": {
     "osebx": {
       "navn": "OSEBX",
       "land": "Norge, Oslo Børs",
-      "verdi": "2 056,55",
-      "endring": -0.5
+      "verdi": "2 072,97",
+      "endring": 0.8
     },
     "omxs30": {
       "navn": "OMXS30",
       "land": "Sverige, Stockholmsbörsen",
-      "verdi": "3 210,96",
-      "endring": -1.11
+      "verdi": "3 232,78",
+      "endring": 0.68
     },
     "omxc25": {
       "navn": "OMXC25",
       "land": "Danmark, København",
-      "verdi": "1 951,66",
-      "endring": 0.13
+      "verdi": "1 955,27",
+      "endring": 0.18
     },
     "omxh25": {
       "navn": "OMXH25",
       "land": "Finland, Helsingfors",
-      "verdi": "5 980,19",
-      "endring": -0.83
+      "verdi": "6 036,40",
+      "endring": 0.94
     },
     "omxn40": {
       "navn": "OMX Nordic 40",

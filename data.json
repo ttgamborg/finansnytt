@@ -1,5 +1,5 @@
 {
-  "oppdatert": "2026-12-24T14:47:02.469Z",
+  "oppdatert": "2026-12-24T20:20:09.051Z",
   "indekser": {
     "osebx": {
       "navn": "OSEBX",
@@ -33,6 +33,7 @@
     }
   },
   "sisteFeil": [
+    "osebx: Klarte ikke å tolke endringstallet for \"OSEBX\": \"i dag %\"",
     "omxn40: OMX Nordic 40-tallet rakk ikke å laste innen 15 sekunder"
   ]
 }

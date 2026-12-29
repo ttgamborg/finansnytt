@@ -278,7 +278,7 @@
 
   <div class="grid" style="margin-bottom: 14px;">
     <div class="card navy">
-      <div class="eyebrow">Sterkest i dag</div>
+      <div class="eyebrow" id="strongest-eyebrow">Sterkest i dag</div>
       <div class="icon" id="strongest-icon">&#8599;</div>
       <div class="headline" id="strongest-headline">OSEBX</div>
       <div class="desc" id="strongest-desc">Norge, Oslo Børs &middot; 2&nbsp;108,11</div>
@@ -286,7 +286,7 @@
       <div class="meta" id="strongest-meta">8. sep &middot; kl. 12:39</div>
     </div>
     <div class="card sand">
-      <div class="eyebrow">Svakest i dag</div>
+      <div class="eyebrow" id="weakest-eyebrow">Svakest i dag</div>
       <div class="icon" id="weakest-icon">&#8594;</div>
       <div class="headline" id="weakest-headline">OMXC25</div>
       <div class="desc" id="weakest-desc">Danmark, København &middot; 1&nbsp;916,56</div>
@@ -371,26 +371,40 @@
   const LANDSINDEKSER = ['osebx', 'omxs30', 'omxc25', 'omxh25'];
   const RING_OMKRETS = 289.03;
 
+  function parseTidspunkt(iso) {
+    const match = typeof iso === 'string' && iso.match(/^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i);
+    if (!match) return null;
+    const kalenderdato = new Date(0);
+    kalenderdato.setUTCFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (kalenderdato.getUTCFullYear() !== Number(match[1]) ||
+        kalenderdato.getUTCMonth() !== Number(match[2]) - 1 ||
+        kalenderdato.getUTCDate() !== Number(match[3])) return null;
+    const tidspunkt = new Date(iso);
+    return Number.isNaN(tidspunkt.getTime()) ? null : tidspunkt;
+  }
+
   function formaterTidspunkt(iso) {
     try {
-      const d = new Date(iso);
-      const dato = d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' });
-      const tid = d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+      const d = parseTidspunkt(iso);
+      if (!d) return 'Oppdateringstid ukjent';
+      const dato = d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
+      const tid = d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' });
       return `${dato}, ca. kl. ${tid} (norsk tid)`;
     } catch {
-      return iso;
+      return 'Oppdateringstid ukjent';
     }
   }
 
   // Kort dato + klokkeslett til bruk inni hvert enkelt kort, f.eks. "8. sep · kl. 12:39".
   function datoOgKlokkeslett(iso) {
     try {
-      const d = new Date(iso);
-      const dato = d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' });
-      const tid = d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+      const d = parseTidspunkt(iso);
+      if (!d) return 'Oppdateringstid ukjent';
+      const dato = d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', timeZone: 'Europe/Oslo' });
+      const tid = d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' });
       return `${dato} · kl. ${tid}`;
     } catch {
-      return '';
+      return 'Oppdateringstid ukjent';
     }
   }
 
@@ -418,80 +432,99 @@
     if (el) el.textContent = verdi;
   }
 
+  function indeksFeilet(key, sisteFeil) {
+    return Array.isArray(sisteFeil) && sisteFeil.some((feil) =>
+      typeof feil === 'string' && feil.startsWith(key + ':')
+    );
+  }
+
+  function oppdaterIndeksMeta(id, indeks, feilet) {
+    const tidspunkt = datoOgKlokkeslett(indeks.oppdatert);
+    tekst(id, feilet ? `⚠️ Siste tilgjengelige verdi · ${tidspunkt}` : tidspunkt);
+  }
+
+  function visLandkort(slot, indeks, etikett) {
+    tekst(`${slot}-eyebrow`, etikett || (indeks && indeks.navn) || 'Indeks ikke tilgjengelig');
+    if (!indeks) {
+      tekst(`${slot}-icon`, '→');
+      tekst(`${slot}-headline`, 'Indeks ikke tilgjengelig');
+      tekst(`${slot}-value`, '');
+      tekst(`${slot}-desc`, 'Ingen tilgjengelig indeksverdi.');
+      tekst(`${slot}-delta`, '');
+      tekst(`${slot}-meta`, 'Oppdateringstid ukjent');
+      return;
+    }
+
+    const toppkort = slot === 'strongest' || slot === 'weakest';
+    if (toppkort) {
+      tekst(`${slot}-icon`, ikonFor(indeks.endring));
+      tekst(`${slot}-headline`, indeks.navn || indeks.key);
+      tekst(`${slot}-desc`, `${indeks.land || ''} · ${indeks.verdi || ''}`);
+    } else {
+      tekst(`${slot}-value`, indeks.verdi || '');
+      tekst(`${slot}-desc`, indeks.land || '');
+    }
+    if (Number.isFinite(indeks.endring)) settDelta(document.getElementById(`${slot}-delta`), indeks.endring);
+    else tekst(`${slot}-delta`, 'Endring ukjent');
+    oppdaterIndeksMeta(`${slot}-meta`, indeks, indeks.feilet);
+  }
+
   async function hentOgVisTall() {
     try {
       const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const idx = data.indekser || {};
-      const tidspunkt = datoOgKlokkeslett(data.oppdatert);
-
-      const land = LANDSINDEKSER
-        .map((key) => idx[key] && { key, ...idx[key] })
-        .filter((x) => x && typeof x.endring === 'number');
-
-      if (land.length < 2 || !idx.omxn40) {
-        throw new Error('Datafilen mangler tall for en eller flere indekser');
-      }
-
-      const sortert = [...land].sort((a, b) => b.endring - a.endring);
-      const sterkest = sortert[0];
-      const svakest = sortert[sortert.length - 1];
-      const midt = sortert.slice(1, -1);
-
-      tekst('strongest-icon', ikonFor(sterkest.endring));
-      tekst('strongest-headline', sterkest.navn);
-      tekst('strongest-desc', `${sterkest.land} · ${sterkest.verdi}`);
-      settDelta(document.getElementById('strongest-delta'), sterkest.endring);
-      tekst('strongest-meta', tidspunkt);
-
-      tekst('weakest-icon', ikonFor(svakest.endring));
-      tekst('weakest-headline', svakest.navn);
-      tekst('weakest-desc', `${svakest.land} · ${svakest.verdi}`);
-      settDelta(document.getElementById('weakest-delta'), svakest.endring);
-      tekst('weakest-meta', tidspunkt);
-
+      const sisteFeil = data.sisteFeil;
+      const landAlle = LANDSINDEKSER
+        .map((key) => idx[key] && { key, ...idx[key], feilet: indeksFeilet(key, sisteFeil) })
+        .filter(Boolean);
+      const landGyldige = landAlle.filter((x) => !x.feilet && Number.isFinite(x.endring));
+      const sortert = [...landGyldige].sort((a, b) => b.endring - a.endring);
+      const rangeringMulig = sortert.length >= 2;
+      const sterkest = rangeringMulig ? sortert[0] : null;
+      const svakest = rangeringMulig ? sortert[sortert.length - 1] : null;
+      const midt = rangeringMulig
+        ? [...sortert.slice(1, -1), ...landAlle.filter((x) => x.feilet || !Number.isFinite(x.endring))]
+        : landAlle;
+      const landKort = rangeringMulig ? [sterkest, svakest, ...midt] : landAlle;
+      visLandkort('strongest', landKort[0], rangeringMulig ? 'Sterkest i dag' : 'Dagens indeks');
+      visLandkort('weakest', landKort[1], rangeringMulig ? 'Svakest i dag' : 'Dagens indeks');
       const midtSlots = ['mid1', 'mid2'];
       midtSlots.forEach((slot, i) => {
-        const m = midt[i];
-        if (!m) return;
-        tekst(`${slot}-eyebrow`, m.navn);
-        tekst(`${slot}-value`, m.verdi);
-        tekst(`${slot}-desc`, m.land);
-        settDelta(document.getElementById(`${slot}-delta`), m.endring);
-        tekst(`${slot}-meta`, tidspunkt);
+        visLandkort(slot, landKort[i + 2]);
       });
 
       const n40 = idx.omxn40;
-      tekst('hero-value', n40.verdi);
-      settDelta(document.getElementById('hero-delta'), n40.endring);
-      tekst('hero-desc', '40 største selskaper på tvers av de nordiske børsene.');
-      tekst('hero-meta', tidspunkt);
+      if (n40) {
+        tekst('hero-value', n40.verdi);
+        if (Number.isFinite(n40.endring)) settDelta(document.getElementById('hero-delta'), n40.endring);
+        else tekst('hero-delta', 'Endring ukjent');
+        tekst('hero-desc', '40 største selskaper på tvers av de nordiske børsene.');
+        oppdaterIndeksMeta('hero-meta', n40, indeksFeilet('omxn40', sisteFeil));
+      }
 
-      const alle = [...land, n40];
-      const oppAntall = alle.filter((x) => x.endring >= 0).length;
-      const totalAntall = alle.length;
-      const offset = RING_OMKRETS * (1 - oppAntall / totalAntall);
+      const alleGyldige = [...landGyldige, ...(n40 && !indeksFeilet('omxn40', sisteFeil) && Number.isFinite(n40.endring) ? [n40] : [])];
+      const oppAntall = alleGyldige.filter((x) => x.endring >= 0).length;
+      const totalAntall = alleGyldige.length;
+      const offset = totalAntall ? RING_OMKRETS * (1 - oppAntall / totalAntall) : RING_OMKRETS;
       const ringEl = document.getElementById('ring-progress');
       if (ringEl) ringEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
       tekst('ring-label', `${oppAntall}/${totalAntall}`);
 
-      const pct = Math.round((oppAntall / totalAntall) * 100);
-      tekst('summary-pct', pct + ' %');
-      tekst('summary-desc', `${oppAntall} av ${totalAntall} nordiske indekser er opp i dag – ${sterkest.navn} sterkest.`);
+      tekst('summary-pct', totalAntall ? Math.round((oppAntall / totalAntall) * 100) + ' %' : '–');
+      tekst('summary-desc', totalAntall
+        ? `${oppAntall} av ${totalAntall} gyldige indekser er opp i dag${sterkest ? ` – ${sterkest.navn} sterkest` : ''}.`
+        : 'Ingen indekser har gyldige tall fra siste innhenting.');
 
-      let footer;
-      if (oppAntall === totalAntall) {
-        footer = `Alle ${totalAntall} nordiske indekser er opp i dag – ${sterkest.navn} sterkest, ${svakest.navn} svakest av de fire landsindeksene.`;
-      } else if (oppAntall === 0) {
-        footer = `Alle ${totalAntall} nordiske indekser er ned i dag – ${svakest.navn} svakest, ${sterkest.navn} minst ned av de fire landsindeksene.`;
-      } else {
-        footer = `${oppAntall} av ${totalAntall} nordiske indekser er opp i dag – ${sterkest.navn} sterkest, ${svakest.navn} svakest.`;
-      }
+      let footer = totalAntall
+        ? `${oppAntall} av ${totalAntall} gyldige nordiske indekser er opp i dag.`
+        : 'Ingen indekser har gyldige tall fra siste innhenting.';
+      if (sterkest && svakest) footer += ` ${sterkest.navn} sterkest, ${svakest.navn} svakest av landsindeksene.`;
       footer += ' Tallene er forsinkede markedsdata (typisk inntil 15 minutter) og oppdateres automatisk i bakgrunnen ca. hvert 15. minutt i børsåpningstiden.';
       tekst('footer-summary', footer);
 
-      tekst('subtitle', 'Dagens status · oppdatert ' + formaterTidspunkt(data.oppdatert));
+      tekst('subtitle', 'Dagens status · sist innhenting ' + formaterTidspunkt(data.oppdatert));
     } catch (err) {
       // Feiler hentingen (f.eks. data.json ikke tilgjengelig ennå), beholder vi
       // bare de tallene som allerede står på siden i stedet for å vise en feilmelding.

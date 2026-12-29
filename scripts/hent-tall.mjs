@@ -186,6 +186,7 @@ async function main() {
           land: kilde.land,
           verdi,
           endring,
+          oppdatert: new Date().toISOString(),
         };
         console.log(`OK   ${kilde.key}: ${verdi} (${endring > 0 ? "+" : ""}${endring}%)`);
       } catch (err) {

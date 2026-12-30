@@ -82,6 +82,11 @@ test("viser alle fem indekser og formaterer tidspunkt i norsk tid", async () => 
   assert.equal(elementer.get("ring-label").textContent, "3/5");
   assert.match(elementer.get("strongest-meta").textContent, /kl\. 11:00/);
   assert.equal(elementer.get("hero-meta").textContent, "29. des. · kl. 11:00");
+  assert.match(elementer.get("strongest-hours").textContent, /09:00–16:20/);
+  assert.match(elementer.get("weakest-hours").textContent, /09:00–17:00/);
+  assert.match(elementer.get("mid1-hours").textContent, /09:00–17:30/);
+  assert.match(elementer.get("mid2-hours").textContent, /09:00–17:30/);
+  assert.match(elementer.get("hero-hours").textContent, /09:00–17:30/);
 });
 
 test("utelater feilet OMX Nordic 40 fra oppsummeringen, men viser beholdt verdi", async () => {
@@ -105,6 +110,7 @@ test("utelater feilet landsindeks fra rangering og telling", async () => {
   assert.equal(elementer.get("weakest-headline").textContent, "OMXC25");
   assert.equal(elementer.get("ring-label").textContent, "2/4");
   assert.match(elementer.get("mid2-meta").textContent, /^⚠️ Siste tilgjengelige verdi/);
+  assert.match(elementer.get("mid2-hours").textContent, /09:00–16:20/);
 });
 
 test("viser beholdte verdier ved flere kildefeil", async () => {

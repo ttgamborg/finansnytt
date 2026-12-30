@@ -15,8 +15,13 @@ og koden; ikke behandle tidligere samtaler eller statusnotatet som fasit.
 ## Arbeidsform
 
 - Svar på norsk som standard, og forklar kort hva som skal endres og hvorfor.
-- Samarbeid stegvis. Avklar større eller tvetydige valg før implementering.
-- Gjør små, godkjente endringer uten å utvide oppgaven unødvendig.
+- For tydelige, lavrisiko og reversible oppgaver: gjennomfør endringen og
+  relevant validering uten å stoppe for godkjenning ved hvert trinn.
+- Avklar før implementering når omfanget er uklart eller valget påvirker
+  produktatferd, data eller brukeropplevelse vesentlig.
+- Behold etablert design. Små tekst-, feil- og tilgjengelighetsforbedringer
+  innenfor eksisterende uttrykk er greit når de er innenfor oppgaven; avklar
+  større redesign eller nye brukeropplevelser.
 - Prosjektets mål er pålitelig innhenting, tydelig feilsynlighet og enkel,
   reversibel drift. Behold nettsiden statisk og designet enkelt.
 
@@ -46,11 +51,14 @@ kontrollerer deretter norsk åpningstid med `Europe/Oslo`. Manuelle
   innhentings-workflow uten uttrykkelig godkjenning. Dette kontakter ekte
   markedsdatakilder og kan endre `data.json`.
 - Ikke endre `data.json` manuelt som del av analyse eller testing.
-- Ikke bytt datakilde, legg til avhengigheter eller endre nettsidedesign uten
-  uttrykkelig godkjenning.
+- Ikke bytt datakilde, legg til avhengigheter eller endre GitHub Actions-
+  tillatelser eller hemmeligheter uten uttrykkelig godkjenning.
 - Bruk en egen navngitt arbeidsgren fra oppdatert `origin/main`. Ikke endre
   `main` med mindre brukeren uttrykkelig ber om det.
-- Ikke commit eller push uten brukerens godkjenning i den aktuelle arbeidsøkten.
+- Commit, push eller publiser bare når brukeren uttrykkelig ber om det eller
+  godkjenner det. En tydelig bestilling om commit/push/publisering er
+  godkjenning; ikke be om den samme bekreftelsen på nytt. «Jobb direkte i main»
+  alene betyr ikke nødvendigvis at endringene skal pushes.
 - Ikke aktiver automatisk godkjenning av handlinger.
 - Bevar sist tilgjengelige verdier når bare enkelte kilder feiler. Dersom alle
   kildene feiler, skal innhentingen ikke skrive en ny datafil.

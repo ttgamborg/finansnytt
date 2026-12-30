@@ -284,6 +284,7 @@
       <div class="desc" id="strongest-desc">Norge, Oslo Børs &middot; 2&nbsp;108,11</div>
       <div class="delta up" id="strongest-delta">+0,48 % i dag</div>
       <div class="meta" id="strongest-meta">8. sep &middot; kl. 12:39</div>
+      <div class="meta" id="strongest-hours">Normal åpningstid: hverdager 09:00–16:20 (norsk tid)</div>
     </div>
     <div class="card sand">
       <div class="eyebrow" id="weakest-eyebrow">Svakest i dag</div>
@@ -292,6 +293,7 @@
       <div class="desc" id="weakest-desc">Danmark, København &middot; 1&nbsp;916,56</div>
       <div class="delta up" id="weakest-delta">+0,25 % i dag</div>
       <div class="meta" id="weakest-meta">8. sep &middot; kl. 12:39</div>
+      <div class="meta" id="weakest-hours">Normal åpningstid: hverdager 09:00–17:00 (norsk tid)</div>
     </div>
   </div>
 
@@ -302,6 +304,7 @@
       <div class="delta up" id="hero-delta">+0,14 % i dag</div>
       <div class="desc" id="hero-desc">40 største selskaper på tvers av de nordiske børsene.</div>
       <div class="hero-meta" id="hero-meta">8. sep &middot; kl. 12:39</div>
+      <div class="hero-meta" id="hero-hours">Samlet nordisk åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
     </div>
     <div class="ring-wrap">
       <svg width="108" height="108" viewBox="0 0 108 108">
@@ -321,6 +324,7 @@
       <div class="desc" id="mid1-desc">Sverige, Stockholmsbörsen</div>
       <div class="delta up" id="mid1-delta">+0,40 % i dag</div>
       <div class="meta" id="mid1-meta">8. sep &middot; kl. 12:39</div>
+      <div class="meta" id="mid1-hours">Normal åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
     </div>
     <div class="card sand">
       <div class="eyebrow" id="mid2-eyebrow">OMXH25</div>
@@ -328,6 +332,7 @@
       <div class="desc" id="mid2-desc">Finland, Helsingfors</div>
       <div class="delta up" id="mid2-delta">+0,36 % i dag</div>
       <div class="meta" id="mid2-meta">8. sep &middot; kl. 12:39</div>
+      <div class="meta" id="mid2-hours">Normal åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
     </div>
     <div class="card navy">
       <div class="eyebrow">Dagens oppsummering</div>
@@ -370,6 +375,13 @@
   const AUTO_OPPDATER_MS = 5 * 60 * 1000;
   const LANDSINDEKSER = ['osebx', 'omxs30', 'omxc25', 'omxh25'];
   const RING_OMKRETS = 289.03;
+  const APNINGSTIDER = {
+    osebx: 'Normal åpningstid: hverdager 09:00–16:20 (norsk tid)',
+    omxs30: 'Normal åpningstid: hverdager 09:00–17:30 (norsk tid)',
+    omxc25: 'Normal åpningstid: hverdager 09:00–17:00 (norsk tid)',
+    omxh25: 'Normal åpningstid: hverdager 09:00–17:30 (norsk tid)',
+    omxn40: 'Samlet nordisk åpningstid: hverdager 09:00–17:30 (norsk tid)',
+  };
 
   function parseTidspunkt(iso) {
     const match = typeof iso === 'string' && iso.match(/^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i);
@@ -443,6 +455,10 @@
     tekst(id, feilet ? `⚠️ Siste tilgjengelige verdi · ${tidspunkt}` : tidspunkt);
   }
 
+  function oppdaterApningstid(id, indeksKey) {
+    tekst(id, APNINGSTIDER[indeksKey] || 'Åpningstid ukjent');
+  }
+
   function visLandkort(slot, indeks, etikett) {
     tekst(`${slot}-eyebrow`, etikett || (indeks && indeks.navn) || 'Indeks ikke tilgjengelig');
     if (!indeks) {
@@ -452,6 +468,7 @@
       tekst(`${slot}-desc`, 'Ingen tilgjengelig indeksverdi.');
       tekst(`${slot}-delta`, '');
       tekst(`${slot}-meta`, 'Oppdateringstid ukjent');
+      tekst(`${slot}-hours`, '');
       return;
     }
 
@@ -467,6 +484,7 @@
     if (Number.isFinite(indeks.endring)) settDelta(document.getElementById(`${slot}-delta`), indeks.endring);
     else tekst(`${slot}-delta`, 'Endring ukjent');
     oppdaterIndeksMeta(`${slot}-meta`, indeks, indeks.feilet);
+    oppdaterApningstid(`${slot}-hours`, indeks.key);
   }
 
   async function hentOgVisTall() {
@@ -502,6 +520,7 @@
         else tekst('hero-delta', 'Endring ukjent');
         tekst('hero-desc', '40 største selskaper på tvers av de nordiske børsene.');
         oppdaterIndeksMeta('hero-meta', n40, indeksFeilet('omxn40', sisteFeil));
+        oppdaterApningstid('hero-hours', 'omxn40');
       }
 
       const alleGyldige = [...landGyldige, ...(n40 && !indeksFeilet('omxn40', sisteFeil) && Number.isFinite(n40.endring) ? [n40] : [])];

@@ -282,7 +282,7 @@
       <div class="icon" id="strongest-icon">&#8599;</div>
       <div class="headline" id="strongest-headline">OSEBX</div>
       <div class="desc" id="strongest-desc">Norge, Oslo Børs &middot; 2&nbsp;108,11</div>
-      <div class="delta up" id="strongest-delta">+0,48 % i dag</div>
+      <div class="delta up" id="strongest-delta">+0,48 % siden forrige sluttkurs</div>
       <div class="meta" id="strongest-meta">8. sep &middot; kl. 12:39</div>
       <div class="meta" id="strongest-hours">Normal åpningstid: hverdager 09:00–16:20 (norsk tid)</div>
     </div>
@@ -291,7 +291,7 @@
       <div class="icon" id="weakest-icon">&#8594;</div>
       <div class="headline" id="weakest-headline">OMXC25</div>
       <div class="desc" id="weakest-desc">Danmark, København &middot; 1&nbsp;916,56</div>
-      <div class="delta up" id="weakest-delta">+0,25 % i dag</div>
+      <div class="delta up" id="weakest-delta">+0,25 % siden forrige sluttkurs</div>
       <div class="meta" id="weakest-meta">8. sep &middot; kl. 12:39</div>
       <div class="meta" id="weakest-hours">Normal åpningstid: hverdager 09:00–17:00 (norsk tid)</div>
     </div>
@@ -301,7 +301,7 @@
     <div>
       <div class="eyebrow">OMX Nordic 40 &middot; samlet nordisk indeks</div>
       <div class="value" id="hero-value">2&nbsp;714,61 pts</div>
-      <div class="delta up" id="hero-delta">+0,14 % i dag</div>
+      <div class="delta up" id="hero-delta">+0,14 % siden forrige sluttkurs</div>
       <div class="desc" id="hero-desc">40 største selskaper på tvers av de nordiske børsene.</div>
       <div class="hero-meta" id="hero-meta">8. sep &middot; kl. 12:39</div>
       <div class="hero-meta" id="hero-hours">Samlet nordisk åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
@@ -322,7 +322,7 @@
       <div class="eyebrow" id="mid1-eyebrow">OMXS30</div>
       <div class="headline" style="font-size:22px;" id="mid1-value">3&nbsp;305,08</div>
       <div class="desc" id="mid1-desc">Sverige, Stockholmsbörsen</div>
-      <div class="delta up" id="mid1-delta">+0,40 % i dag</div>
+      <div class="delta up" id="mid1-delta">+0,40 % siden forrige sluttkurs</div>
       <div class="meta" id="mid1-meta">8. sep &middot; kl. 12:39</div>
       <div class="meta" id="mid1-hours">Normal åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
     </div>
@@ -330,7 +330,7 @@
       <div class="eyebrow" id="mid2-eyebrow">OMXH25</div>
       <div class="headline" style="font-size:22px;" id="mid2-value">6&nbsp;518,89</div>
       <div class="desc" id="mid2-desc">Finland, Helsingfors</div>
-      <div class="delta up" id="mid2-delta">+0,36 % i dag</div>
+      <div class="delta up" id="mid2-delta">+0,36 % siden forrige sluttkurs</div>
       <div class="meta" id="mid2-meta">8. sep &middot; kl. 12:39</div>
       <div class="meta" id="mid2-hours">Normal åpningstid: hverdager 09:00–17:30 (norsk tid)</div>
     </div>
@@ -430,7 +430,7 @@
     const opp = endring >= 0;
     const tegn = opp ? '+' : '−';
     const tall = Math.abs(endring).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return `${tegn}${tall} % i dag`;
+    return `${tegn}${tall} % siden forrige sluttkurs`;
   }
 
   function settDelta(el, endring) {

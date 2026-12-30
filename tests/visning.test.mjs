@@ -80,6 +80,9 @@ test("viser alle fem indekser og formaterer tidspunkt i norsk tid", async () => 
   assert.equal(elementer.get("strongest-headline").textContent, "OSEBX");
   assert.equal(elementer.get("weakest-headline").textContent, "OMXC25");
   assert.equal(elementer.get("ring-label").textContent, "3/5");
+  for (const id of ["strongest-delta", "weakest-delta", "mid1-delta", "mid2-delta", "hero-delta"]) {
+    assert.match(elementer.get(id).textContent, /siden forrige sluttkurs$/);
+  }
   assert.match(elementer.get("strongest-meta").textContent, /kl\. 11:00/);
   assert.equal(elementer.get("hero-meta").textContent, "29. des. · kl. 11:00");
   assert.match(elementer.get("strongest-hours").textContent, /09:00–16:20/);

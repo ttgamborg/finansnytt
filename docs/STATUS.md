@@ -6,6 +6,8 @@ Sist oppdatert: 2026-12-30
 
 - PR #2 forbedret tidsstyring og rapportering for den automatiserte innhentingen.
 - PR #3 ble merget til `main`. Den la til ordinære åpningstider på indeksflisene.
+- Prosentendringene på alle fem indeksflisene viser nå endring siden forrige
+  sluttkurs, med tidspunktet for siste oppdatering separat.
 - README er forkortet, prosjektreglene er flyttet til `AGENTS.md`, og løpende
   status er samlet her. Dokumentasjonsendringen er godkjent for direkte
   publisering til `main` 2026-12-30.

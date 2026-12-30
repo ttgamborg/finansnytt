@@ -23,6 +23,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_PATH = path.join(__dirname, "..", "data.json");
 const VENT_TIMEOUT_MS = 15000;
+const OMX_RETRY_FORSOK = 3;
+const RETRY_PAUSE_MS = 2000;
 
 // Et vanlig, "menneskelig" nettleser-navn. Playwrights standard headless Chromium
 // mangler en del vanlige nettleser-kjennetegn, og noen kilder (typisk sider med
@@ -168,19 +170,83 @@ function lesEksisterende() {
   }
 }
 
+function erInnenforNorskBorstid() {
+  const deler = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Oslo",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+
+  const verdi = Object.fromEntries(deler.map((del) => [del.type, del.value]));
+  const ukedag = { "Mon": 1, "Tue": 2, "Wed": 3, "Thu": 4, "Fri": 5 }[verdi.weekday];
+  if (!ukedag) return false;
+
+  const minutt = Number(verdi.hour) * 60 + Number(verdi.minute);
+  return minutt >= 9 * 60 && minutt <= 17 * 60 + 45;
+}
+
+function skrivGitHubSammendrag(feil, vellykket) {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+
+  const linjer = [
+    "## Innhentingsrapport",
+    "",
+    `- Vellykkede indekser: ${vellykket.length}`,
+    `- Feilede indekser: ${feil.length}`,
+    "",
+  ];
+
+  for (const kilde of kilder) {
+    const melding = feil.find((feilMelding) => feilMelding.startsWith(`${kilde.key}: `));
+    linjer.push(`- ${melding ? "FAIL" : "PASS"} **${kilde.key}**${melding ? `: ${melding.slice(kilde.key.length + 2)}` : ""}`);
+  }
+
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${linjer.join("\n")}\n`);
+}
+
+async function forsokInnHenting(kilde, browser) {
+  const forsok = kilde.key === "omxn40" ? OMX_RETRY_FORSOK : 1;
+
+  for (let nummer = 1; nummer <= forsok; nummer++) {
+    const page = await browser.newPage({ locale: "nb-NO", userAgent: USER_AGENT });
+    try {
+      const respons = await page.goto(kilde.url, { waitUntil: "domcontentloaded", timeout: 30000 });
+      if (respons && respons.status() >= 400) {
+        throw new Error(`HTTP ${respons.status()} fra ${kilde.url}`);
+      }
+      await kilde.vent(page);
+      return await kilde.hent(page);
+    } catch (err) {
+      if (nummer < forsok) {
+        console.warn(`RETRY ${kilde.key}: forsok ${nummer}/${forsok} feilet (${err.message})`);
+        await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS * nummer));
+      } else {
+        throw err;
+      }
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 async function main() {
+  if (process.env.FINANSNYTT_SCHEDULED === "1" && !erInnenforNorskBorstid()) {
+    console.log("Kjøringen er utenfor børsenes åpningstid i Europe/Oslo. Ingen data endres.");
+    return;
+  }
+
   const eksisterende = lesEksisterende();
   const indekser = { ...eksisterende.indekser };
   const feil = [];
 
   const browser = await chromium.launch();
   try {
+    const vellykket = [];
     for (const kilde of kilder) {
-      const page = await browser.newPage({ locale: "nb-NO", userAgent: USER_AGENT });
       try {
-        await page.goto(kilde.url, { waitUntil: "domcontentloaded", timeout: 30000 });
-        await kilde.vent(page);
-        const { verdi, endring } = await kilde.hent(page);
+        const { verdi, endring } = await forsokInnHenting(kilde, browser);
         indekser[kilde.key] = {
           navn: kilde.navn,
           land: kilde.land,
@@ -188,14 +254,14 @@ async function main() {
           endring,
           oppdatert: new Date().toISOString(),
         };
+        vellykket.push(kilde.key);
         console.log(`OK   ${kilde.key}: ${verdi} (${endring > 0 ? "+" : ""}${endring}%)`);
       } catch (err) {
         feil.push(`${kilde.key}: ${err.message}`);
         console.error(`FEIL ${kilde.key}: ${err.message}`);
-      } finally {
-        await page.close();
       }
     }
+    skrivGitHubSammendrag(feil, vellykket);
   } finally {
     await browser.close();
   }

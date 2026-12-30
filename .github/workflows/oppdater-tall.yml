@@ -8,12 +8,10 @@ on:
     #   Nasdaq Copenhagen 09:00–17:00
     #   Nasdaq Helsinki   09:00–17:30
     # Alle fire åpner kl. 09:00 norsk tid, og Stockholm/Helsinki stenger sist kl.
-    # 17:30 — derfor kjører vi fra 09:00 til ca. 17:52 (litt buffer for at siste
-    # sluttkurs skal rekke å bli synlig hos kildene våre).
-    #
-    # NB: cron går alltid i UTC, derfor 7–15 her (norsk tid er UTC+2 om sommeren/
-    # UTC+1 om vinteren — juster med 1 time når vinter-/sommertid skifter, samme
-    # helg for alle de fire landene).
+    # 17:30 — derfor dekker cronen hele mulige UTC-vinduet fra 07 til 16.
+    # Skriptet kontrollerer deretter den faktiske åpningstiden i Europe/Oslo.
+    # Dette er nødvendig fordi GitHub Actions cron alltid bruker UTC og ikke
+    # kan skifte automatisk mellom norsk sommer- og vintertid.
     #
     # Minuttene er bevisst forskjøvet til 5/20/35/50 i stedet for 0/15/30/45.
     # GitHub kjører veldig mange jobber nøyaktig på de "runde" minuttallene
@@ -23,7 +21,7 @@ on:
     #
     # (Re-lastet opp 10. sep. 2026 for å få GitHub til å registrere
     # schedule-triggeren på nytt, etter at den sluttet å kjøre av seg selv.)
-    - cron: "5,20,35,50 7-15 * * 1-5"
+    - cron: "5,20,35,50 7-16 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
@@ -53,6 +51,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Hent ferske indekstall
+        env:
+          FINANSNYTT_SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: node scripts/hent-tall.mjs
 
       - name: Commit og push data.json
@@ -64,5 +64,6 @@ jobs:
             echo "Ingen endringer i data.json — hopper over commit."
           else
             git commit -m "Oppdater indekstall $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi

@@ -1,5 +1,5 @@
 {
-  "oppdatert": "2026-12-31T15:11:10.727Z",
+  "oppdatert": "2027-01-01T15:41:35.229Z",
   "indekser": {
     "osebx": {
       "navn": "OSEBX",
@@ -13,21 +13,21 @@
       "land": "Sverige, Stockholmsbörsen",
       "verdi": "3 380,71",
       "endring": 0.01,
-      "oppdatert": "2026-12-31T15:11:01.991Z"
+      "oppdatert": "2027-01-01T15:41:26.691Z"
     },
     "omxc25": {
       "navn": "OMXC25",
       "land": "Danmark, København",
       "verdi": "2 027,07",
       "endring": 0.02,
-      "oppdatert": "2026-12-31T15:11:03.137Z"
+      "oppdatert": "2027-01-01T15:41:27.811Z"
     },
     "omxh25": {
       "navn": "OMXH25",
       "land": "Finland, Helsingfors",
       "verdi": "6 297,97",
       "endring": 0.08,
-      "oppdatert": "2026-12-31T15:11:04.519Z"
+      "oppdatert": "2027-01-01T15:41:28.960Z"
     },
     "omxn40": {
       "navn": "OMX Nordic 40",
@@ -37,6 +37,7 @@
     }
   },
   "sisteFeil": [
+    "osebx: Klarte ikke å tolke endringstallet for \"OSEBX\": \"i dag %\"",
     "omxn40: HTTP 403 fra https://www.investing.com/indices/omx-nordic-40"
   ]
 }
